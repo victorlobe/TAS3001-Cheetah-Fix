@@ -1,0 +1,36 @@
+#!/bin/sh
+# $1 = package, $2 = install location, $3 = target volume
+PATH=/bin:/usr/bin:/sbin:/usr/sbin; export PATH
+VOL="$3"; [ "$VOL" = "/" ] && VOL=""
+F="$VOL/System/Library/Extensions/AppleOnboardAudio.kext/Contents/PlugIns/AppleTexasAudio.kext/Contents/MacOS/AppleTexasAudio"
+D="$VOL/Library/SpeakerFix"
+B="$D/AppleTexasAudio.orig"
+ORIG="443581220 55032"
+FIXED="3153956086 55032"
+sum() { cksum < "$1" 2>/dev/null; }
+die() { echo "SpeakerFix: $1" 1>&2; rm -f "$F.new"; exit 1; }
+
+[ -f "$F" ] || die "driver not found"
+CUR="`sum \"$F\"`"
+if [ "$CUR" = "$FIXED" ]; then
+	if [ -f "$B" ] && [ "`sum \"$B\"`" = "$ORIG" ]; then
+		cp "$B" "$F.new" || die "copy failed"
+	else
+		cp "$F" "$F.new" || die "copy failed"
+		for OFF in 12139 12171 12247 12295; do
+			printf '\341' | dd of="$F.new" bs=1 seek=$OFF conv=notrunc 2>/dev/null || die "restore failed"
+		done
+	fi
+	[ "`sum \"$F.new\"`" = "$ORIG" ] || die "restored driver has a wrong checksum"
+	chown root:wheel "$F.new" || die "cannot set owner"
+	chmod 644 "$F.new" || die "cannot set permissions"
+	mv -f "$F.new" "$F" || die "cannot replace driver"
+elif [ "$CUR" != "$ORIG" ]; then
+	die "unknown driver version ($CUR), nothing changed"
+fi
+
+rm -f "$D/ReadMe.txt" "$D/restore.sh" "$D/uninstall.txt" "$B" "$B.new"
+rmdir "$D" 2>/dev/null
+rm -rf "$VOL/Library/Receipts/TAS3001 Cheetah Fix.pkg" "$VOL/Library/Receipts/SpeakerFix.pkg"
+sync
+exit 0

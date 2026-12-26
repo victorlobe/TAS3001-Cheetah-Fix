@@ -1,0 +1,1 @@
+This file is removed again at the end of the uninstallation.

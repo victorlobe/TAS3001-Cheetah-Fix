@@ -1,0 +1,12 @@
+{\rtf1\ansi\ansicpg1252
+{\fonttbl\f0\fswiss Helvetica;}
+\f0\fs28\b TAS3001 Cheetah Fix\b0\fs24\par\par
+This fixes silent internal speakers in Mac OS X 10.0 on Macs with the TAS3001 sound chip, such as the iMac G4.\par
+\par
+\b Only tested on an iMac G4 15-inch (early 2002, PowerMac4,2).\b0\par
+\par
+The audio driver in Mac OS X 10.0 switches the speaker amplifier the wrong way round and mutes it. The installer corrects 4 bytes in the driver that is already on your Mac. It checks the driver first and keeps a copy of the original in /Library/SpeakerFix.\par
+\par
+Install this while started up from Mac OS X 10.0, and choose that disk. If the installer says that the software can't be installed, your Mac has a different driver version. Nothing has been changed then.\par
+\par
+When the installation has finished, choose Restart from the Apple menu. Use at your own risk. Not an Apple product.}

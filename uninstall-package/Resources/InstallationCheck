@@ -1,0 +1,9 @@
+#!/bin/sh
+# Only allow installation when the running system has the exact driver we know how to patch.
+F=/System/Library/Extensions/AppleOnboardAudio.kext/Contents/PlugIns/AppleTexasAudio.kext/Contents/MacOS/AppleTexasAudio
+[ -f "$F" ] || exit 1
+case "`/usr/bin/cksum < $F`" in
+"443581220 55032") exit 0 ;;   # original AppleTexasAudio 1.1f1
+"3153956086 55032") exit 0 ;;  # already fixed
+esac
+exit 1
